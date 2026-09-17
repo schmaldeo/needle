@@ -15,10 +15,21 @@ def scrape_with_selectors():
         print(f"Going to {url}")
         page.goto(url)
 
+        # cookie popup
         try:
-            page.locator('div#cookiescript_accept').click(timeout=3000)
-            page.locator('button[aria-label="Close"]').first.click(timeout=5000)
-        except Exception:
+            selector = "div#cookiescript_accept"
+            print(f"Clicking {selector}")
+            page.locator(selector).click(timeout=3000)
+        except Exception as e:
+            print(f"Skipping, {e}")
+            pass
+
+        try:
+            selector = 'button[aria-label="Close"]'
+            print(f"Clicking {selector}")
+            page.locator(selector).first.click(timeout=5000)
+        except Exception as e:
+            print(f"Skipping, {e}")
             pass
 
         page.wait_for_timeout(2000)
@@ -30,7 +41,7 @@ def scrape_with_selectors():
         
         for card in job_cards:
             offer = {
-                "title": card.locator("a.offer_list_offer_title_link").get_attribute("title"),
+                "title": card.locator("a.offer_list_offer_title_link").inner_text(),
                 "company": card.locator("p.mui-1pc4jlc").inner_text(),
                 "url": card.locator("a.offer_list_offer_title_link").get_attribute("href")
             }
