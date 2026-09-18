@@ -15,8 +15,8 @@ def scrape_with_selectors():
         url = "https://nofluffjobs.com/pl/devops?criteria=seniority%3Dmid"
         page.goto(url)
 
+        # accept cookies
         try:
-            # spamming load more button until its not present anymore
             page.locator("button.uc-accept-button").click(timeout=4000)
         except Exception:
             pass
