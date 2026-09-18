@@ -4,6 +4,6 @@
 *.out
 bin/
 lib/
-lib64/
+lib64
 include/
 n8n_data/
