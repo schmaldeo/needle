@@ -1,0 +1,16 @@
+services:
+  db:
+    image: scraper-db
+    restart: always
+    shm_size: 128mb
+    volumes:
+      - pgdata:/var/lib/postgresql
+    environment:
+      POSTGRES_USER: scraper
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: scraper-db
+    ports:
+      - "15432:5432"
+
+volumes:
+  pgdata:
