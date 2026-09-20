@@ -19,7 +19,7 @@ def run_scraper(script_name: str) -> list[Listing]:
 
 # runs all scrapers defined in the config and returns all data returned by them 
 # under one list of Listings
-def run_all_scrapers() -> List[Listing]:
+def run_all_scrapers() -> list[Listing]:
     merged_data: list[Listing] = []
 
     scripts = config.pages
@@ -30,6 +30,6 @@ def run_all_scrapers() -> List[Listing]:
         data = run_scraper(script)
         merged_data.extend(data)
     
-    logger.debug(f"All data from scrapers merged: {merged_json}")
-    return merged_json
+    logger.debug(f"All data from scrapers merged: {merged_data}")
+    return merged_data
     
