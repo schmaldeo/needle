@@ -1,6 +1,14 @@
-from app.common.db import get_connection
 from app.common.config import config
 from app.models.queries import INSERT_TEMPLATE
 from app.models.listing import Listing
 
-def insert_listing():
+import app.common.db as db
+
+def insert_listings(listings: list[Listing]):
+    query = INSERT_TEMPLATE("listings", config.db.schemas["listings"])
+
+    with db.get_connection(config.db.connection) as connection:
+        with connection.cursor() as cursor:
+            cursor.executemany(query, listings)
+
+            connection.commit()
