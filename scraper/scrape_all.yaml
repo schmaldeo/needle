@@ -2,3 +2,20 @@ pages:
   - jjit.py
   - nofluffjobs.py
   - theprotocolit.py
+db:
+  connection:
+    port: 15432
+    db: scraper-db
+    user: scraper
+    pw: scrapey
+  schemas:
+    listings:
+      select:
+        - title
+        - company
+        - url
+        - created
+      insert:
+        - title
+        - company
+        - url

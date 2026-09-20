@@ -1,6 +1,6 @@
 import logging
 
-def get_logger(log_name="scraper.log"):
+def get_logger(log_name):
     logger = logging.getLogger(log_name)
     logger.setLevel(logging.INFO)
     
@@ -12,3 +12,5 @@ def get_logger(log_name="scraper.log"):
         logger.addHandler(fileHandler)
         
     return logger
+
+logger = get_logger("scraper.log")

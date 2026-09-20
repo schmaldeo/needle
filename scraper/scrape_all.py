@@ -1,10 +1,4 @@
-import yaml
-import subprocess
-import json
 from common.logger import logger
-
-with open('scrape_all.yaml', 'r') as file:
-    config = yaml.safe_load(file)
 
 scripts = config['pages']
 logger.info(f"Read config: {scripts}")
