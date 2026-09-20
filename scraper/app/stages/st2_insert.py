@@ -13,7 +13,12 @@ def insert_listings(listings: list[Listing]):
     with db.get_connection(config.db.connection) as connection:
         with connection.cursor() as cursor:
             logger.debug(f"Running {query} with {listings}")
-            cursor.executemany(query, [astuple(listing) for listing in listings])
+            columns = config.db.schemas["listings"]
+            data_to_insert = [
+                tuple(getattr(listing, col) for col in columns) 
+                for listing in listings
+            ]
+            cursor.executemany(query, data_to_insert)
 
             logger.debug("Comitting")
             connection.commit()
