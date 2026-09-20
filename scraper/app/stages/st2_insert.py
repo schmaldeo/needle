@@ -1,3 +1,6 @@
+from dataclasses import astuple
+
+from app.common.logger import logger
 from app.common.config import config
 from app.models.queries import INSERT_TEMPLATE
 from app.models.listing import Listing
@@ -9,6 +12,8 @@ def insert_listings(listings: list[Listing]):
 
     with db.get_connection(config.db.connection) as connection:
         with connection.cursor() as cursor:
-            cursor.executemany(query, listings)
+            logger.debug(f"Running {query} with {listings}")
+            cursor.executemany(query, [astuple(listing) for listing in listings])
 
+            logger.debug("Comitting")
             connection.commit()

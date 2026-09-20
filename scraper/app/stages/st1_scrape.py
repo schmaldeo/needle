@@ -25,6 +25,7 @@ def run_all_scrapers() -> list[Listing]:
     scripts = config.pages
     logger.info(f"Running all scrapers from {scripts}")
 
+    # TODO add parallelism, add threadnum in config
     # not running in parallel, it kills rpi's cpu
     for script in scripts:
         data = run_scraper(script)

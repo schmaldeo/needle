@@ -1,9 +1,9 @@
 def INSERT_TEMPLATE(table: str, fields: list[str]):
-    return """
+    return f"""
 INSERT INTO 
-LISTINGS 
-    ()
+{table}
+    ({','.join(fields)})
 VALUES 
-    :1
+    ({','.join(['%s'] * len(fields))})
 ON CONFLICT DO NOTHING
 """
