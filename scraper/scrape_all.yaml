@@ -1,7 +1,7 @@
 pages:
-  - jjit.py
-  - nofluffjobs.py
-  - theprotocolit.py
+  - jjit
+  - nofluffjobs
+  - theprotocolit
 db:
   connection:
     port: 15432
