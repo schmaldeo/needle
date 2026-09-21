@@ -1,3 +1,8 @@
+# attempts to insert all listings found by scraper in stage 1
+# to the database
+# database engine handles duplicate insertion by using an unique index
+# on `url` column together with an ON CONFLICT DO NOTHING clause
+
 from dataclasses import astuple
 
 from app.common.logger import logger
@@ -7,11 +12,13 @@ from app.models.listing import Listing
 
 import app.common.db as db
 
-def insert_listings(listings: list[Listing]):
-    query = INSERT_TEMPLATE("listings", config.db.schemas["listings"])
+def run(listings: list[Listing]):
+    logger.info("Stage 2: listing insertion STARTING")
 
     with db.get_connection(config.db.connection) as connection:
         with connection.cursor() as cursor:
+            query = INSERT_TEMPLATE("listings", config.db.schemas["listings"])
+
             logger.debug(f"Running {query} with {listings}")
             columns = config.db.schemas["listings"]
             data_to_insert = [
@@ -22,3 +29,4 @@ def insert_listings(listings: list[Listing]):
 
             logger.debug("Comitting")
             connection.commit()
+    logger.info("Stage 2 ENDING")

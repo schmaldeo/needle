@@ -1,3 +1,6 @@
+# runs all scrapers defined in the config file (scraper.yaml) which have a file in
+# `pages` directory that return a list of Listing objects
+
 import json
 import importlib
 
@@ -19,7 +22,8 @@ def run_scraper(script_name: str) -> list[Listing]:
 
 # runs all scrapers defined in the config and returns all data returned by them 
 # under one list of Listings
-def run_all_scrapers() -> list[Listing]:
+def run() -> list[Listing]:
+    logger.info("Stage 1: scraping STARTING")
     merged_data: list[Listing] = []
 
     scripts = config.pages
@@ -32,5 +36,6 @@ def run_all_scrapers() -> list[Listing]:
         merged_data.extend(data)
     
     logger.debug(f"All data from scrapers merged: {merged_data}")
+    logger.info("Stage 1 ENDING")
     return merged_data
     
