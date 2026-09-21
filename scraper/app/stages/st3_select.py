@@ -22,7 +22,7 @@ def run(cutoff: datetime) -> list[Listing]:
             query = SELECT_WITH_CUTOFF("listings", schema_config, "created")
 
             logger.debug(f"Running {query} with param {cutoff}")
-            cursor.execute(query, cutoff)
+            cursor.execute(query, [cutoff])
 
             for record in cursor:
                 logger.debug(f"Got row {record}")
@@ -34,7 +34,7 @@ def run(cutoff: datetime) -> list[Listing]:
                 )
 
                 logger.debug(f"Created {listing} Listing object")
-                listings.extend(listing)
+                listings.append(listing)
 
     logger.info("Stage 3 ENDING")
     return listings
