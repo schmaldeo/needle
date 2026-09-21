@@ -1,3 +1,3 @@
 #!/bin/bash
-source bin/activate
+source .venv/bin/activate
 python scraper.py
