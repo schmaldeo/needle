@@ -32,8 +32,12 @@ def scrape_descriptions(scraper: PageScraper, listings: list[Listing]):
     i = 1
     for listing in listings:
         logger.info(f"Scraping description for {listing.title} at {listing.company} ({i}/{len(listings)})")
-        desc = scraper.get_description(listing.url)
-        listing.description = desc
+        try:
+            desc = scraper.get_description(listing.url)
+            listing.description = desc
+        except Exception as e:
+            logger.error(f"Error getting a description for {listing.url}:\n{e}")
+            listing.description = "ERROR: Failed to get description"
         i += 1
 
 
