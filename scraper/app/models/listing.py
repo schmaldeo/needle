@@ -6,4 +6,5 @@ class Listing:
     title: str
     company: str
     url: str
+    description: str | None
     created: datetime | None

@@ -11,7 +11,7 @@ from app.common.logger import logger
 from app.models.page_scraper import PageScraper
 from app.models.listing import Listing
 
-def run_scraper(script_name: str) -> list[Listing]:
+def scrape_listings(script_name: str) -> list[Listing]:
     logger.info(f"Running module {script_name}")
     module = importlib.import_module(f"pages.{script_name}")
 
@@ -24,6 +24,14 @@ def run_scraper(script_name: str) -> list[Listing]:
                 return data
 
     raise ValueError(f"Brak klasy dziedziczącej po PageScraper w module {script_name}")
+
+def scrape_listing_description(script_name: str, listing: Listing) -> str:
+    pass
+
+def scrape_descriptions(script_name: str, listings: list[Listing]):
+    for listing in listings:
+        desc = scrape_listing_description(listing)
+        listing.description = desc
 
 
 # runs all scrapers defined in the config and returns all data returned by them 
@@ -38,7 +46,8 @@ def run() -> list[Listing]:
     # TODO add parallelism, add threadnum in config
     # not running in parallel, it kills rpi's cpu
     for script in scripts:
-        data = run_scraper(script)
+        data = scrape_listings(script)
+        scrape_descriptions(script, data)
         merged_data.extend(data)
     
     logger.debug(f"All data from scrapers merged: {merged_data}")
