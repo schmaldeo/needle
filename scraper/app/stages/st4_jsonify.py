@@ -16,7 +16,7 @@ def run(listings: list[Listing]) -> str:
         data.pop('created', None)
         dict_listings.append(data)
 
-    json_data = json.dumps(dict_listings, indent=2, ensure_ascii=False)
+    json_data = json.dumps(dict_listings, ensure_ascii=False)
     logger.debug(f"Returning {json_data}")
     logger.info("Stage 4 ENDING")
 
