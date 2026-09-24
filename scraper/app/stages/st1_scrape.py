@@ -3,21 +3,27 @@
 
 import json
 import importlib
+import inspect
 
 from app.common.config import config
 from app.common.logger import logger
 
+from app.models.page_scraper import PageScraper
 from app.models.listing import Listing
 
-# runs a single scraper named script_name from pages dir
 def run_scraper(script_name: str) -> list[Listing]:
-    logger.info(f"Running {script_name}")
+    logger.info(f"Running module {script_name}")
     module = importlib.import_module(f"pages.{script_name}")
 
-    data = module.run()
-    logger.debug(f"{script_name} returned:\n{data}")
+    for _, obj in inspect.getmembers(module, inspect.isclass):
+        if issubclass(obj, PageScraper) and obj is not PageScraper:
+            
+            with obj() as scraper:
+                data = scraper.get_listings()
+                logger.debug(f"{script_name} returned {len(data)} listings")
+                return data
 
-    return data
+    raise ValueError(f"Brak klasy dziedziczącej po PageScraper w module {script_name}")
 
 
 # runs all scrapers defined in the config and returns all data returned by them 
