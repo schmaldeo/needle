@@ -1,7 +1,5 @@
-# runs all scrapers defined in the config file (scraper.yaml) which have a file in
-# `pages` directory that return a list of Listing objects
+# dynamically creates PageScraper objects based on pages field in the config, then returns data scraped by these scrapers
 
-import json
 import importlib
 import inspect
 
@@ -11,31 +9,34 @@ from app.common.logger import logger
 from app.models.page_scraper import PageScraper
 from app.models.listing import Listing
 
-def scrape_listings(script_name: str) -> list[Listing]:
-    logger.info(f"Running module {script_name}")
+# dynamically creates a PageScraper object
+def create_scraper(script_name: str) -> PageScraper:
     module = importlib.import_module(f"pages.{script_name}")
 
     for _, obj in inspect.getmembers(module, inspect.isclass):
         if issubclass(obj, PageScraper) and obj is not PageScraper:
-            
-            with obj() as scraper:
-                data = scraper.get_listings()
-                logger.debug(f"{script_name} returned {len(data)} listings")
-                return data
+            return obj()
 
-    raise ValueError(f"Brak klasy dziedziczącej po PageScraper w module {script_name}")
+    raise ValueError(f"Class {script_name} doesn't inherit from PageScraper")
 
-def scrape_listing_description(script_name: str, listing: Listing) -> str:
-    pass
 
-def scrape_descriptions(script_name: str, listings: list[Listing]):
+def scrape_listings(scraper: PageScraper) -> list[Listing]:
+    logger.info(f"Scraping listings with {scraper.__class__.__name__}")
+    data = scraper.get_listings()
+    logger.info(f"{scraper.__class__.__name__} returned {len(data)} listings")
+    return data
+
+
+def scrape_descriptions(scraper: PageScraper, listings: list[Listing]):
+    logger.info(f"Scraping descriptions with {scraper.__class__.__name__}")
+    i = 1
     for listing in listings:
-        desc = scrape_listing_description(listing)
+        logger.info(f"Scraping description for {listing.title} at {listing.company} ({i}/{len(listings)})")
+        desc = scraper.get_description(listing.url)
         listing.description = desc
+        i += 1
 
 
-# runs all scrapers defined in the config and returns all data returned by them 
-# under one list of Listings
 def run() -> list[Listing]:
     logger.info("Stage 1: scraping STARTING")
     merged_data: list[Listing] = []
@@ -43,14 +44,17 @@ def run() -> list[Listing]:
     scripts = config.pages
     logger.info(f"Running all scrapers from {scripts}")
 
-    # TODO add parallelism, add threadnum in config
-    # not running in parallel, it kills rpi's cpu
     for script in scripts:
-        data = scrape_listings(script)
-        scrape_descriptions(script, data)
-        merged_data.extend(data)
+        logger.info(f"Running module {script}")
+        
+        scraper_instance = create_scraper(script)
+        
+        with scraper_instance as scraper:
+            data = scrape_listings(scraper)
+            scrape_descriptions(scraper, data)
+            
+            merged_data.extend(data)
     
     logger.debug(f"All data from scrapers merged: {merged_data}")
     logger.info("Stage 1 ENDING")
     return merged_data
-    

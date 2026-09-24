@@ -30,6 +30,7 @@ def run(cutoff: datetime) -> list[Listing]:
                     title=record[schema_config.index("title")],
                     company=record[schema_config.index("company")],
                     url=record[schema_config.index("url")],
+                    description=record[schema_config.index("description")],
                     created=None
                 )
 
