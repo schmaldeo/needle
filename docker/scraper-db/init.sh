@@ -7,7 +7,14 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-E
         company TEXT,
         url TEXT,
         description TEXT,
-        created TIMESTAMP DEFAULT NOW()
+        created TIMESTAMP DEFAULT NOW(),
+        match_score SMALLINT,
+        verdict TEXT,
+        skill_overlap TEXT,
+        gaps TEXT,
+        red_flags TEXT,
+        green_flags TEXT,
+        one_line_reasoning TEXT
     );
 
     CREATE UNIQUE INDEX I_U_LISTINGS
