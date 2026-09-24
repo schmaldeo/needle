@@ -58,7 +58,8 @@ class PageScraper(ABC):
         self._playwright_ctx.stop()
 
     def _create_new_page(self) -> Page:
-        self._browser_ctx.new_page()
-        logger.debug("Created new page")
+        page = self._browser_ctx.new_page()
 
         page.route("**/*", lambda route: route.abort() if route.request.resource_type in ["image", "stylesheet", "font", "media"] else route.continue_())
+
+        return page
