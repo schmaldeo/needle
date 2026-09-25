@@ -8,6 +8,7 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-E
         url TEXT,
         description TEXT,
         created TIMESTAMP DEFAULT NOW(),
+        application_status TEXT NOT NULL DEFAULT 'unread',
         match_score SMALLINT,
         verdict TEXT,
         skill_overlap TEXT,
