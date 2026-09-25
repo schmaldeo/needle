@@ -22,9 +22,14 @@ class DbConfig:
     schemas: dict[str, list[str]]
 
 @dataclass
+class PageConfig:
+    module: str
+    base_url: str
+
+@dataclass
 class Config:
     app: AppConfig
-    pages: list[str]
+    pages: dict[str, PageConfig]
     db: DbConfig
 
 
@@ -34,6 +39,8 @@ with open('scraper.yaml', 'r') as file:
 connection_config = DbConnectionConfig(**data['db']['connection'])
 app_config = AppConfig(**data['app'])
 
+pages_config = {name: PageConfig(**config) for name, config in data['pages'].items()}
+
 db_config = DbConfig(
     connection=connection_config, 
     schemas=data['db']['schemas']
@@ -41,7 +48,7 @@ db_config = DbConfig(
 
 config = Config(
     app=app_config,
-    pages=data['pages'],
+    pages=pages_config,
     db=db_config
 )
 

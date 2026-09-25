@@ -10,12 +10,12 @@ from app.models.page_scraper import PageScraper
 from app.models.listing import Listing
 
 # dynamically creates a PageScraper object
-def create_scraper(script_name: str) -> PageScraper:
+def create_scraper(script_name: str, base_url: str) -> PageScraper:
     module = importlib.import_module(f"pages.{script_name}")
 
     for _, obj in inspect.getmembers(module, inspect.isclass):
         if issubclass(obj, PageScraper) and obj is not PageScraper:
-            return obj()
+            return obj(base_url)
 
     raise ValueError(f"Class {script_name} doesn't inherit from PageScraper")
 
@@ -48,10 +48,10 @@ def run() -> list[Listing]:
     scripts = config.pages
     logger.info(f"Running all scrapers from {scripts}")
 
-    for script in scripts:
-        logger.info(f"Running module {script}")
+    for script in scripts.items():
+        logger.info(f"Running module {script.module}")
         
-        scraper_instance = create_scraper(script)
+        scraper_instance = create_scraper(script.module)
         
         with scraper_instance as scraper:
             data = scrape_listings(scraper)

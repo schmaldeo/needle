@@ -9,11 +9,7 @@ class PageScraper(ABC):
     _browser: Browser
     _browser_ctx: BrowserContext
     _page: Page
-
-    @property
-    @abstractmethod
-    def base_url(self) -> str:
-        ...
+    base_url: str
 
     # remove cookies popups, etc.
     @abstractmethod
@@ -28,7 +24,7 @@ class PageScraper(ABC):
     def get_description(self, url: str) -> str:
         pass
 
-    def __init__ (self):
+    def __init__ (self, url: str):
         self._playwright_ctx = sync_playwright().start()
         self._browser = self._playwright_ctx.chromium.launch(
             executable_path='/usr/bin/chromium-browser',
@@ -47,6 +43,7 @@ class PageScraper(ABC):
         )
         self._page = self._create_new_page()
         self._set_up_page()
+        self.base_url = url
 
     def __enter__(self):
         return self
