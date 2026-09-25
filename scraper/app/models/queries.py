@@ -19,3 +19,13 @@ FROM
 WHERE
     {cutoff_col} > %s
 """
+
+def SELECT_COUNT(table: str, condition_col: str, condition_val: str):
+    return f"""
+SELECT
+    COUNT(*)
+FROM
+    {table}
+WHERE
+    {condition_col} = '{condition_val}'
+"""

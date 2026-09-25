@@ -2,6 +2,8 @@
 # to the database
 # database engine handles duplicate insertion by using an unique index
 # on `url` column together with an ON CONFLICT DO NOTHING clause
+# however, duplicates shouldn't exist as they are filtered out in the
+# first stage for performance reasons
 
 from dataclasses import astuple
 

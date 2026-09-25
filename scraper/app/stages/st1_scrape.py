@@ -2,12 +2,16 @@
 
 import importlib
 import inspect
+import psycopg
+from contextlib import ExitStack
 
+import app.common.db as db
 from app.common.config import config
 from app.common.logger import logger
 
 from app.models.page_scraper import PageScraper
 from app.models.listing import Listing
+from app.models.queries import SELECT_COUNT
 
 # dynamically creates a PageScraper object
 def create_scraper(script_name: str, base_url: str) -> PageScraper:
@@ -26,6 +30,21 @@ def scrape_listings(scraper: PageScraper) -> list[Listing]:
     logger.info(f"{scraper.__class__.__name__} returned {len(data)} listings")
     return data
 
+# adds a level of deduplication, purely for performance reasons - opening a page and reading it is expensive,
+# whereas finding a single record in the DB is relatively cheap
+def filter_existing_in_db(listings: list[Listing], cursor: psycopg.Cursor):
+    for listing in listings[:]:
+        logger.debug(f"Checking if {listing.url} exists in the database")
+
+        query = SELECT_COUNT("listings", "url", listing.url)
+        logger.debug(f"Executing {query}")
+
+        cursor.execute(query)
+        listing_exists = cursor.fetchone()[0]
+        if listing_exists == 1:
+            logger.info(f"Found listing {listing.url} that already exists in the DB. Not including in further processing.")
+            listings.remove(listing)
+        logger.debug(f"Listing {listing.url} doesn't exist in the database. Proceeding.")
 
 def scrape_descriptions(scraper: PageScraper, listings: list[Listing]):
     logger.info(f"Scraping descriptions with {scraper.__class__.__name__}")
@@ -48,17 +67,23 @@ def run() -> list[Listing]:
     scripts = config.pages
     logger.info(f"Running all scrapers from {scripts}")
 
-    for script in scripts.values():
-        logger.info(f"Running module {script.module}")
-        
-        scraper_instance = create_scraper(script.module, script.base_url)
-        
-        with scraper_instance as scraper:
+    with ExitStack() as stack:
+        conn = stack.enter_context(db.get_connection(config.db.connection))
+        cursor = stack.enter_context(conn.cursor())
+        for script in scripts.values():
+            logger.info(f"Running module {script.module}")
+            
+            scraper_instance = create_scraper(script.module, script.base_url)
+            scraper = stack.enter_context(scraper_instance)
+
             data = scrape_listings(scraper)
+            
+            filter_existing_in_db(data, cursor)
+
             scrape_descriptions(scraper, data)
             
             merged_data.extend(data)
-    
+        
     logger.debug(f"All data from scrapers merged: {merged_data}")
     logger.info("Stage 1 ENDING")
     return merged_data
