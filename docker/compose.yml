@@ -1,0 +1,40 @@
+name: jobsearch
+
+x-postgres-environment: &postgres-environment
+  POSTGRES_DB: scraper-db
+  POSTGRES_USER: scraper
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+
+services:
+  ui:
+    # TODO build?
+    image: listings-ui
+    restart: unless-stopped
+    environment:
+      <<: *postgres-environment
+      DB_HOST: db
+      DB_PORT: 5432
+    ports:
+      - "15000:5000"
+    networks:
+      - jobsearch
+
+  db:
+    image: scraper-db
+    restart: always
+    shm_size: 128mb
+    volumes:
+      - pgdata:/var/lib/postgresql
+    environment:
+      <<: *postgres-environment
+    ports:
+      - "15432:5432"
+    networks:
+      - jobsearch
+
+volumes:
+  pgdata:
+
+networks:
+  jobsearch:
+    name: jobsearch
