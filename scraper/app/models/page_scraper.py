@@ -25,6 +25,7 @@ class PageScraper(ABC):
         pass
 
     def __init__ (self, url: str):
+        self.base_url = url
         self._playwright_ctx = sync_playwright().start()
         self._browser = self._playwright_ctx.chromium.launch(
             executable_path='/usr/bin/chromium-browser',
@@ -43,7 +44,6 @@ class PageScraper(ABC):
         )
         self._page = self._create_new_page()
         self._set_up_page()
-        self.base_url = url
 
     def __enter__(self):
         return self

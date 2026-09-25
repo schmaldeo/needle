@@ -48,10 +48,10 @@ def run() -> list[Listing]:
     scripts = config.pages
     logger.info(f"Running all scrapers from {scripts}")
 
-    for script in scripts.items():
+    for script in scripts.values():
         logger.info(f"Running module {script.module}")
         
-        scraper_instance = create_scraper(script.module)
+        scraper_instance = create_scraper(script.module, script.base_url)
         
         with scraper_instance as scraper:
             data = scrape_listings(scraper)
