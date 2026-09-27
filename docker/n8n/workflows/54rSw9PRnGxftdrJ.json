@@ -1,0 +1,676 @@
+{
+    "updatedAt": "2026-09-26T23:15:13.060Z",
+    "createdAt": "2026-09-17T21:55:19.709Z",
+    "id": "54rSw9PRnGxftdrJ",
+    "name": "Listing rating workflow",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+        {
+            "parameters": {
+                "rule": {
+                    "interval": [
+                        {
+                            "triggerAtHour": 22
+                        }
+                    ]
+                }
+            },
+            "type": "n8n-nodes-base.scheduleTrigger",
+            "typeVersion": 1.4,
+            "position": [
+                0,
+                -208
+            ],
+            "id": "4cf58de0-5daa-43ca-b540-3d2947c7bb8c",
+            "name": "Schedule Trigger"
+        },
+        {
+            "parameters": {
+                "model": {
+                    "__rl": true,
+                    "value": "claude-sonnet-5",
+                    "mode": "list",
+                    "cachedResultName": "Claude Sonnet 5"
+                },
+                "options": {
+                    "promptCaching": "1h"
+                }
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+            "typeVersion": 1.6,
+            "position": [
+                1152,
+                -544
+            ],
+            "id": "f7cfd879-6478-4e6d-ab24-05d9920fcd60",
+            "name": "Anthropic Chat Model",
+            "credentials": {
+                "anthropicApi": {
+                    "id": "q7QuTcqfObTebFZv",
+                    "name": "Anthropic account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "schemaType": "manual",
+                "inputSchema": "{\n  \"$schema\": \"http://json-schema.org/draft-07/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"match_score\": {\n      \"type\": \"number\",\n      \"minimum\": 0,\n      \"maximum\": 100,\n      \"description\": \"Ocena dopasowania kandydata do oferty w skali 0-100\"\n    },\n    \"verdict\": {\n      \"type\": \"string\",\n      \"enum\": [\"strong_match\", \"worth_considering\", \"weak_match\", \"skip\"],\n      \"description\": \"Jednoznaczna kategoria dopasowania\"\n    },\n    \"skill_overlap\": {\n      \"type\": \"array\",\n      \"items\": { \"type\": \"string\" },\n      \"description\": \"Konkretne umiejętności kandydata pasujące do oferty\"\n    },\n    \"gaps\": {\n      \"type\": \"array\",\n      \"items\": { \"type\": \"string\" },\n      \"description\": \"Wymagania z oferty, których kandydatowi brakuje\"\n    },\n    \"red_flags\": {\n      \"type\": \"array\",\n      \"items\": { \"type\": \"string\" },\n      \"description\": \"Sygnały ostrzegawcze, np. wyłącznie on-prem bez chmury, brak automatyzacji, zbyt niski/wysoki poziom\"\n    },\n    \"green_flags\": {\n      \"type\": \"array\",\n      \"items\": { \"type\": \"string\" },\n      \"description\": \"Sygnały pozytywne, np. wykorzystanie BRM, ekspozycja na chmurę, rola mostkowa infra+dev\"\n    },\n    \"one_line_reasoning\": {\n      \"type\": \"string\",\n      \"description\": \"Jedno zdanie podsumowujące dlaczego taki wynik\"\n    }\n  },\n  \"required\": [\n    \"match_score\",\n    \"verdict\",\n    \"skill_overlap\",\n    \"gaps\",\n    \"red_flags\",\n    \"green_flags\",\n    \"one_line_reasoning\"\n  ],\n  \"additionalProperties\": false\n}",
+                "autoFix": true
+            },
+            "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+            "typeVersion": 1.3,
+            "position": [
+                1312,
+                -544
+            ],
+            "id": "b6bc5668-1288-4a91-af33-e95f4df5c48f",
+            "name": "Structured Output Parser",
+            "onError": "continueRegularOutput"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "c6582318-7b8e-4030-a09b-1fecdebc09b0",
+                            "name": "url",
+                            "value": "={{ $json.url }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "78054224-6757-4b53-ba78-13d89215dae1",
+                            "name": "match_score",
+                            "value": "={{ $json.output.match_score }}",
+                            "type": "number"
+                        },
+                        {
+                            "id": "24e00ce5-c3ac-4094-abeb-5c554bbc9007",
+                            "name": "verdict",
+                            "value": "={{ $json.output.verdict }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "907ac97c-f072-4ebc-948e-f5b87a2b97c6",
+                            "name": "skill_overlap",
+                            "value": "={{ $json.output.skill_overlap }}",
+                            "type": "array"
+                        },
+                        {
+                            "id": "eeada62f-13f1-4b38-b3e9-5e995f0ca25a",
+                            "name": "gaps",
+                            "value": "={{ $json.output.gaps }}",
+                            "type": "array"
+                        },
+                        {
+                            "id": "60ef6963-47fd-4c55-a2b5-081ae84503e5",
+                            "name": "red_flags",
+                            "value": "={{ $json.output.red_flags }}",
+                            "type": "array"
+                        },
+                        {
+                            "id": "f20fbbbe-ce8c-4884-be97-3923f4786f5d",
+                            "name": "green_flags",
+                            "value": "={{ $json.output.green_flags }}",
+                            "type": "array"
+                        },
+                        {
+                            "id": "f636bb3c-8099-4298-a027-fb53cbbb8629",
+                            "name": "one_line_reasoning",
+                            "value": "={{ $json.output.one_line_reasoning }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1840,
+                -208
+            ],
+            "id": "66464c69-4f81-450e-9c6c-83f0f683309f",
+            "name": "Split LLM output into separate fields"
+        },
+        {
+            "parameters": {
+                "authentication": "privateKey",
+                "command": "./scraper.sh",
+                "cwd": "scraper"
+            },
+            "type": "n8n-nodes-base.ssh",
+            "typeVersion": 1,
+            "position": [
+                224,
+                -208
+            ],
+            "id": "10d758e3-b415-4a26-b28e-988af9f2f9c4",
+            "name": "Run scraper (SSH)",
+            "credentials": {
+                "sshPrivateKey": {
+                    "id": "3UpzEK9t2nySFUt2",
+                    "name": "SSH Private Key account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsCode": "return JSON.parse($input.first().json.stdout);"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                448,
+                -208
+            ],
+            "id": "ac5cb002-e64e-4b6d-95d6-ca5b430ec483",
+            "name": "Parse stdout into JSON"
+        },
+        {
+            "parameters": {
+                "html": "={{ $json.description }}",
+                "destinationKey": "description_markdown",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.markdown",
+            "typeVersion": 1,
+            "position": [
+                672,
+                -208
+            ],
+            "id": "76b067d6-cc68-45d7-aece-2fa4a3399ee2",
+            "name": "Transform description HTML to MD"
+        },
+        {
+            "parameters": {
+                "jsCode": "for (const item of $input.all()) {\n  // Zamienia tablicę na listę markdown, np. [\"a\", \"b\"] -> \"- a\\n- b\"\n  const toMarkdown = (arr) => Array.isArray(arr) ? arr.map(el => `- ${el}`).join('\\n') : '';\n\n  item.json.skill_overlap = toMarkdown(item.json.skill_overlap);\n  item.json.gaps = toMarkdown(item.json.gaps);\n  item.json.red_flags = toMarkdown(item.json.red_flags);\n  item.json.green_flags = toMarkdown(item.json.green_flags);\n}\n\nreturn $input.all();"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                2064,
+                -208
+            ],
+            "id": "7cde08e9-70e0-4b10-91b7-a79e66fd5828",
+            "name": "Convert JSON arrays into strings"
+        },
+        {
+            "parameters": {
+                "operation": "update",
+                "schema": {
+                    "__rl": true,
+                    "mode": "list",
+                    "value": "public"
+                },
+                "table": {
+                    "__rl": true,
+                    "value": "listings",
+                    "mode": "list",
+                    "cachedResultName": "listings"
+                },
+                "columns": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "url": "={{ $json.url }}",
+                        "match_score": "={{ $json.match_score }}",
+                        "verdict": "={{ $json.verdict }}",
+                        "skill_overlap": "={{ $json.skill_overlap }}",
+                        "gaps": "={{ $json.gaps }}",
+                        "red_flags": "={{ $json.red_flags }}",
+                        "green_flags": "={{ $json.green_flags }}",
+                        "one_line_reasoning": "={{ $json.one_line_reasoning }}"
+                    },
+                    "matchingColumns": [
+                        "url"
+                    ],
+                    "schema": [
+                        {
+                            "id": "title",
+                            "displayName": "title",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": true
+                        },
+                        {
+                            "id": "company",
+                            "displayName": "company",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": true
+                        },
+                        {
+                            "id": "url",
+                            "displayName": "url",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "description",
+                            "displayName": "description",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": true
+                        },
+                        {
+                            "id": "created",
+                            "displayName": "created",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "dateTime",
+                            "canBeUsedToMatch": true,
+                            "removed": true
+                        },
+                        {
+                            "id": "match_score",
+                            "displayName": "match_score",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "number",
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "verdict",
+                            "displayName": "verdict",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "skill_overlap",
+                            "displayName": "skill_overlap",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "gaps",
+                            "displayName": "gaps",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "red_flags",
+                            "displayName": "red_flags",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "green_flags",
+                            "displayName": "green_flags",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "one_line_reasoning",
+                            "displayName": "one_line_reasoning",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": false
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.postgres",
+            "typeVersion": 2.7,
+            "position": [
+                2288,
+                -208
+            ],
+            "id": "ccbb8a06-9315-4830-8957-14e9b387cee7",
+            "name": "Update rows in listings table",
+            "credentials": {
+                "postgres": {
+                    "id": "fF8JL4pQ7gCWHW5H",
+                    "name": "Postgres account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "model": {
+                    "__rl": true,
+                    "value": "claude-haiku-4-5-20251001",
+                    "mode": "list",
+                    "cachedResultName": "Claude Haiku 4.5"
+                },
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+            "typeVersion": 1.6,
+            "position": [
+                1312,
+                -736
+            ],
+            "id": "c99efaef-d214-455c-95b8-b8a99b9713ca",
+            "name": "Anthropic Chat Model1",
+            "credentials": {
+                "anthropicApi": {
+                    "id": "q7QuTcqfObTebFZv",
+                    "name": "Anthropic account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "=Oceń dopasowanie kandydata do poniższej oferty pracy.\n\nRECORD_ID: {{ $json.record_id }}\n\nOFERTA:\n{{ $json.description_markdown }}",
+                "hasOutputParser": true,
+                "messages": {
+                    "messageValues": [
+                        {
+                            "message": "Jesteś doświadczonym rekruterem technicznym specjalizującym się w rolach DevOps/Platform/SRE i inżynierii oprogramowania. Twoim zadaniem jest ocenić, jak dobrze dany kandydat pasuje do konkretnej oferty pracy.  PROFIL KANDYDATA: - Rola: inżynier łączący DevOps/infrastrukturę z developmentem, ~1.5 roku doświadczenia zawodowego, ale wykonujący zadania powyżej typowego poziomu dla tego stażu. - Stack techniczny: Linux (w tym Rocky Linux), Docker, Kubernetes, Ansible, GitLab CI/CD, Grafana, Zabbix, Python, Rust, Bash, C++, PostgreSQL, Oracle DB/PL-SQL. - Doświadczenie domenowe: Oracle BRM (billing/telco) - rzadka, niszowa kompetencja, ale kandydat NIE chce budować kariery wyłącznie wokół BRM/on-premise w długim terminie. - Mocne strony: automatyzacja (redukcja czasu wdrożeń, optymalizacja wydajności rzędu kilkunastu razy), praca na styku infrastruktury i developmentu, samodzielne prowadzenie projektów, utrzymanie popularnego open-source'owego repo (700+ gwiazdek). - Aktualnie w trakcie certyfikacji: RHCSA, Terraform Associate, docelowo CKA - kandydat aktywnie buduje kompetencje chmurowe/IaC. - Preferencje: role z realną ekspozycją na chmurę (AWS/Azure/GCP) lub nowoczesny IaC (Terraform), praca zdalna lub hybrydowa, unika ról czysto administracyjnych bez elementu automatyzacji/developmentu, unika ról w 100% on-premise bez perspektywy rozwoju w stronę chmury. - Poziom docelowy: mid/mid-senior, otwarty na role wymagające więcej lat doświadczenia niż formalnie ma, jeśli zakres realnie odpowiada jego umiejętnościom.  Oceniasz oferty obiektywnie i krytycznie - nie zawyżaj ocen. Zwracasz WYŁĄCZNIE poprawny JSON, bez żadnego dodatkowego tekstu, komentarza ani formatowania markdown. Większość ofert, które widzisz, będzie średnio dopasowana - nie zawyżaj score tylko dlatego, że kandydat ma jakiekolwiek pokrywające się umiejętności. Score >80 zarezerwuj dla ofert naprawdę bliskich profilowi kandydata. Kalibracja match_score: - 90-100: kandydat spełnia WSZYSTKIE twarde wymagania (w tym liczbowe) i ma mocne dopasowanie umiejętności - 70-89: spełnia twarde wymagania, ale brakuje części umiejętności \"nice to have\" - 40-69: NIE spełnia co najmniej jednego twardego wymagania liczbowego (lata doświadczenia, wymagany staż z technologią) - nawet przy świetnym dopasowaniu umiejętności - 0-39: brak wielu kluczowych umiejętności LUB rażący brak twardych wymagań"
+                        }
+                    ]
+                },
+                "batching": {
+                    "batchSize": 20
+                }
+            },
+            "type": "@n8n/n8n-nodes-langchain.chainLlm",
+            "typeVersion": 1.9,
+            "position": [
+                1152,
+                -352
+            ],
+            "id": "d10f766b-5a1b-4484-87f1-de882301ced3",
+            "name": "Basic LLM Chain",
+            "onError": "continueRegularOutput"
+        },
+        {
+            "parameters": {
+                "mode": "combine",
+                "combineBy": "combineByPosition",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.merge",
+            "typeVersion": 3.2,
+            "position": [
+                1616,
+                -208
+            ],
+            "id": "12f99361-5af9-4a5e-8729-34c54b7481e4",
+            "name": "Merge listings and LLM output"
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict",
+                        "version": 3
+                    },
+                    "conditions": [
+                        {
+                            "id": "c9fd341e-b4d4-47b0-812e-dc30ff89a53d",
+                            "leftValue": "={{ $json.description }}",
+                            "rightValue": "ERROR",
+                            "operator": {
+                                "type": "string",
+                                "operation": "notStartsWith"
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2.3,
+            "position": [
+                896,
+                -208
+            ],
+            "id": "49105aa0-6e7e-47f2-bedc-c59cf51a0c3a",
+            "name": "Does listing have non-error description"
+        },
+        {
+            "parameters": {},
+            "type": "n8n-nodes-base.noOp",
+            "typeVersion": 1,
+            "position": [
+                1152,
+                0
+            ],
+            "id": "2b15e8bb-ff4b-4fe8-a57c-1a004655c227",
+            "name": "No Operation, do nothing"
+        }
+    ],
+    "connections": {
+        "Schedule Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Run scraper (SSH)",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Anthropic Chat Model": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "Basic LLM Chain",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Structured Output Parser": {
+            "ai_outputParser": [
+                [
+                    {
+                        "node": "Basic LLM Chain",
+                        "type": "ai_outputParser",
+                        "index": 0
+                    }
+                ]
+            ],
+            "main": [
+                []
+            ]
+        },
+        "Split LLM output into separate fields": {
+            "main": [
+                [
+                    {
+                        "node": "Convert JSON arrays into strings",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Run scraper (SSH)": {
+            "main": [
+                [
+                    {
+                        "node": "Parse stdout into JSON",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Parse stdout into JSON": {
+            "main": [
+                [
+                    {
+                        "node": "Transform description HTML to MD",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Transform description HTML to MD": {
+            "main": [
+                [
+                    {
+                        "node": "Does listing have non-error description",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Convert JSON arrays into strings": {
+            "main": [
+                [
+                    {
+                        "node": "Update rows in listings table",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Update rows in listings table": {
+            "main": [
+                []
+            ]
+        },
+        "Anthropic Chat Model1": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "Structured Output Parser",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Basic LLM Chain": {
+            "main": [
+                [
+                    {
+                        "node": "Merge listings and LLM output",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                []
+            ]
+        },
+        "Merge listings and LLM output": {
+            "main": [
+                [
+                    {
+                        "node": "Split LLM output into separate fields",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Does listing have non-error description": {
+            "main": [
+                [
+                    {
+                        "node": "Basic LLM Chain",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Merge listings and LLM output",
+                        "type": "main",
+                        "index": 1
+                    }
+                ],
+                [
+                    {
+                        "node": "No Operation, do nothing",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": {
+        "templateCredsSetupCompleted": true
+    },
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "5ad80c28-4a39-418b-83a6-79ab1d74a0fb",
+    "activeVersionId": null,
+    "versionCounter": 407,
+    "triggerCount": 0,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "shared": [
+        {
+            "updatedAt": "2026-09-17T21:55:19.722Z",
+            "createdAt": "2026-09-17T21:55:19.722Z",
+            "role": "workflow:owner",
+            "workflowId": "54rSw9PRnGxftdrJ",
+            "projectId": "bP9hyNhxXJev9LOb",
+            "project": {
+                "updatedAt": "2026-09-25T19:16:59.721Z",
+                "createdAt": "2026-09-17T21:49:42.324Z",
+                "id": "bP9hyNhxXJev9LOb",
+                "name": "Michal Skrzyszowski <michal.skrzyszowski@hotmail.com>",
+                "type": "personal",
+                "icon": null,
+                "description": null,
+                "customTelemetryTags": [],
+                "creatorId": "a15c815c-794b-4d99-99c8-134f92346382"
+            }
+        }
+    ],
+    "versionMetadata": {
+        "name": null,
+        "description": null
+    }
+}

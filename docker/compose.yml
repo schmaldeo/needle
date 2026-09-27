@@ -6,10 +6,25 @@ x-postgres-environment: &postgres-environment
   POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
 
 services:
+  n8n:
+    image: n8nio/n8n:latest
+    entrypoint: ["/bin/sh", "/import/docker-entrypoint-custom.sh"]
+    environment:
+      - GENERIC_TIMEZONE=Europe/Warsaw
+      - N8N_SECURE_COOKIE=false
+      - N8N_RESTRICT_FILE_ACCESS_TO=/import
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/import/workflows:ro
+      # - ./n8n/credentials:/import/credentials:ro
+      - ./n8n/prompts:/import/prompts:ro
+      - ./n8n/docker-entrypoint-custom.sh:/import/docker-entrypoint-custom.sh:ro
+    ports:
+      - "15678:5678"
+    restart: always
+
   ui:
-    # TODO build?
-    image: listings-ui
-    restart: unless-stopped
+    build: ./listings-ui
     environment:
       <<: *postgres-environment
       DB_HOST: db
@@ -18,10 +33,10 @@ services:
       - "15000:5000"
     networks:
       - jobsearch
+    restart: always
 
   db:
-    image: scraper-db
-    restart: always
+    build: ./scraper-db
     shm_size: 128mb
     volumes:
       - pgdata:/var/lib/postgresql
@@ -31,9 +46,11 @@ services:
       - "15432:5432"
     networks:
       - jobsearch
+    restart: always
 
 volumes:
   pgdata:
+  n8n_data:
 
 networks:
   jobsearch:
