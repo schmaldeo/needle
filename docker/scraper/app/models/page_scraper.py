@@ -28,7 +28,6 @@ class PageScraper(ABC):
         self.base_url = url
         self._playwright_ctx = sync_playwright().start()
         self._browser = self._playwright_ctx.chromium.launch(
-            executable_path='/usr/bin/chromium-browser',
             args=[
                 '--disable-gpu',
                 '--disable-dev-shm-usage',
