@@ -33,23 +33,32 @@ class Config:
     db: DbConfig
 
 
-with open('scraper.yaml', 'r') as file:
-    data = yaml.safe_load(file)
+def load_config() -> Config:
+    with open('scraper.yaml', 'r') as file:
+        data = yaml.safe_load(file)
 
-connection_config = DbConnectionConfig(**data['db']['connection'])
-app_config = AppConfig(**data['app'])
+    connection_config = DbConnectionConfig(**data['db']['connection'])
+    app_config = AppConfig(**data['app'])
 
-pages_config = {name: PageConfig(**config) for name, config in data['pages'].items()}
+    pages_config = {name: PageConfig(**page) for name, page in data['pages'].items()}
 
-db_config = DbConfig(
-    connection=connection_config, 
-    schemas=data['db']['schemas']
-)
+    db_config = DbConfig(
+        connection=connection_config,
+        schemas=data['db']['schemas']
+    )
 
-config = Config(
-    app=app_config,
-    pages=pages_config,
-    db=db_config
-)
+    return Config(
+        app=app_config,
+        pages=pages_config,
+        db=db_config
+    )
 
-logger.debug(f"Parsed config: {config}")
+
+config = load_config()
+
+
+def reload_config() -> Config:
+    new_config = load_config()
+    config.__dict__.update(new_config.__dict__)
+    logger.debug(f"Parsed config: {config}")
+    return config

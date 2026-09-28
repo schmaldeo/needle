@@ -1,10 +1,12 @@
 from datetime import datetime, timezone
 
 import app.common.logger as logger
-from app.common.config import config
+from app.common.config import config, reload_config
 from app.stages import st1_scrape, st2_insert, st3_select, st4_jsonify
 
 def main():
+    reload_config()
+
     if config.app.stdout_logging:
         logger.add_console_handler(logger.logger)
 
