@@ -4,8 +4,7 @@ import app.common.logger as logger
 from app.common.config import config
 from app.stages import st1_scrape, st2_insert, st3_select, st4_jsonify
 
-if __name__ == "__main__":
-    # set up logger
+def main():
     if config.app.stdout_logging:
         logger.add_console_handler(logger.logger)
 
@@ -21,4 +20,4 @@ if __name__ == "__main__":
     # same as above
     selected = st3_select.run(now)
     json = st4_jsonify.run(selected)
-    print(json)
+    return json

@@ -23,6 +23,18 @@ services:
       - "15678:5678"
     restart: always
 
+  scraper:
+    build: ./scraper
+    volumes:
+      - ./scraper/scraper.yaml:/app/scraper.yaml:ro
+      - ./scraper/pages:/app/pages:ro
+      - ./log:/app/log
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - jobsearch
+    restart: always
+
   ui:
     build: ./listings-ui
     environment:
