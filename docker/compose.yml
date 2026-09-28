@@ -21,6 +21,8 @@ services:
       - ./n8n/docker-entrypoint-custom.sh:/import/docker-entrypoint-custom.sh:ro
     ports:
       - "15678:5678"
+    networks:
+      - jobsearch
     restart: always
 
   scraper:
@@ -28,7 +30,7 @@ services:
     volumes:
       - ./scraper/scraper.yaml:/app/scraper.yaml:ro
       - ./scraper/pages:/app/pages:ro
-      - ./log:/app/log
+      - ./scraper/log:/app/log
     environment:
       - PYTHONUNBUFFERED=1
     networks:
