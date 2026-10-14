@@ -8,6 +8,7 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-E
         url TEXT,
         description TEXT,
         created TIMESTAMP DEFAULT NOW(),
+        export_id INTEGER,
         application_status TEXT NOT NULL DEFAULT 'unread',
         match_score SMALLINT,
         verdict TEXT,
@@ -18,6 +19,12 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-E
         one_line_reasoning TEXT
     );
 
-    CREATE UNIQUE INDEX I_U_LISTINGS
+    CREATE SEQUENCE
+        SEQ_EXPORT_ID 
+    AS INTEGER
+    OWNED BY listings.export_id;
+
+    CREATE UNIQUE INDEX
+        I_U_LISTINGS
     ON listings(url);
 EOSQL
