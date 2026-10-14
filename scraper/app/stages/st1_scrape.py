@@ -4,6 +4,7 @@ import importlib
 import inspect
 import psycopg
 from contextlib import ExitStack
+from playwright.sync_api import sync_playwright, PlaywrightContextManager
 
 import app.common.db as db
 from app.common.config import config
@@ -14,12 +15,12 @@ from app.models.listing import Listing
 from app.models.queries import SELECT_COUNT
 
 # dynamically creates a PageScraper object
-def create_scraper(script_name: str, base_url: str) -> PageScraper:
+def create_scraper(script_name: str, base_url: str, playwright_ctx: PlaywrightContextManager) -> PageScraper:
     module = importlib.import_module(f"pages.{script_name}")
 
     for _, obj in inspect.getmembers(module, inspect.isclass):
         if issubclass(obj, PageScraper) and obj is not PageScraper:
-            return obj(base_url)
+            return obj(base_url, playwright_ctx)
 
     raise ValueError(f"Class {script_name} doesn't inherit from PageScraper")
 
@@ -70,10 +71,11 @@ def run() -> list[Listing]:
     with ExitStack() as stack:
         conn = stack.enter_context(db.get_connection(config.db.connection))
         cursor = stack.enter_context(conn.cursor())
+        playwright = stack.enter_context(sync_playwright())
         for script in scripts.values():
             logger.info(f"Running module {script.module}")
             
-            scraper_instance = create_scraper(script.module, script.base_url)
+            scraper_instance = create_scraper(script.module, script.base_url, playwright)
             scraper = stack.enter_context(scraper_instance)
 
             data = scrape_listings(scraper)

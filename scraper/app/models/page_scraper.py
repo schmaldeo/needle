@@ -5,15 +5,13 @@ from playwright.sync_api import sync_playwright, PlaywrightContextManager, Brows
 from app.models.listing import Listing
 
 class PageScraper(ABC):
-    _playwright_ctx: PlaywrightContextManager
     _browser: Browser
     _browser_ctx: BrowserContext
-    _page: Page
     base_url: str
 
     # remove cookies popups, etc.
     @abstractmethod
-    def _set_up_page(self):
+    def _set_up_browser(self, page: Page):
         pass
 
     @abstractmethod
@@ -24,10 +22,9 @@ class PageScraper(ABC):
     def get_description(self, url: str) -> str:
         pass
 
-    def __init__ (self, url: str):
+    def __init__ (self, url: str, playwright_ctx: PlaywrightContextManager):
         self.base_url = url
-        self._playwright_ctx = sync_playwright().start()
-        self._browser = self._playwright_ctx.chromium.launch(
+        self._browser = playwright_ctx.chromium.launch(
             args=[
                 '--disable-gpu',
                 '--disable-dev-shm-usage',
@@ -41,17 +38,16 @@ class PageScraper(ABC):
             user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
             viewport={'width': 1920, 'height': 1080}
         )
-        self._page = self._create_new_page()
-        self._set_up_page()
+        page = self._create_new_page()
+        self._set_up_browser(page)
+        page.close()
 
     def __enter__(self):
         return self
 
     def __exit__(self, exc_type, exc_value, traceback):
-        self._page.close()
         self._browser_ctx.close()
         self._browser.close()
-        self._playwright_ctx.stop()
 
     def _create_new_page(self) -> Page:
         page = self._browser_ctx.new_page()
