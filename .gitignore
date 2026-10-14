@@ -9,5 +9,4 @@ include/
 n8n_data/
 __pycache__/
 .venv/
-*.png
 log/
