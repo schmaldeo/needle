@@ -1,6 +1,6 @@
 import app.common.logger as logger
 from app.common.config import config, reload_config
-from app.stages import st1_scrape, st2_insert, st3_select, st4_jsonify
+from app.stages import st1_scrape, st2_insert
 
 def main():
     reload_config()
