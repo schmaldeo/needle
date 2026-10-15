@@ -27,4 +27,10 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-E
     CREATE UNIQUE INDEX
         I_U_LISTINGS
     ON listings(url);
+
+    CREATE TABLE exports (
+        export_id INTEGER,
+        start_t TIMESTAMP,
+        end_t TIMESTAMP
+    );
 EOSQL
