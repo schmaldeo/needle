@@ -20,7 +20,7 @@ def create_scraper(script_name: str, base_url: str, playwright_ctx: PlaywrightCo
 
     for _, obj in inspect.getmembers(module, inspect.isclass):
         if issubclass(obj, PageScraper) and obj is not PageScraper:
-            return obj(base_url, playwright_ctx)
+            return obj(base_url, playwright_ctst)
 
     raise ValueError(f"Class {script_name} doesn't inherit from PageScraper")
 
@@ -45,7 +45,8 @@ def filter_existing_in_db(listings: list[Listing], cursor: psycopg.Cursor):
         if listing_exists == 1:
             logger.info(f"Found listing {listing.url} that already exists in the DB. Not including in further processing.")
             listings.remove(listing)
-        logger.debug(f"Listing {listing.url} doesn't exist in the database. Proceeding.")
+        else:
+            logger.debug(f"Listing {listing.url} doesn't exist in the database. Proceeding.")
 
 def scrape_descriptions(scraper: PageScraper, listings: list[Listing]):
     logger.info(f"Scraping descriptions with {scraper.__class__.__name__}")
