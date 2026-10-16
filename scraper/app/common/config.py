@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 import yaml
+import os
 
 from app.common.logger import logger
 
@@ -36,7 +37,13 @@ def load_config() -> Config:
     with open('scraper.yaml', 'r') as file:
         data = yaml.safe_load(file)
 
-    connection_config = DbConnectionConfig(**data['db']['connection'])
+    connection_config = DbConnectionConfig(
+        host=os.getenv('POSTGRES_HOST'),
+        port=os.getenv('POSTGRES_PORT'),
+        db=os.getenv('POSTGRES_DB'),
+        user=os.getenv('POSTGRES_USER'),
+        pw=os.getenv('POSTGRES_PASSWORD')
+    )
     app_config = AppConfig(**data['app'])
 
     pages_config = {name: PageConfig(**page) for name, page in data['pages'].items()}

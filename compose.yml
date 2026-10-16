@@ -4,6 +4,8 @@ x-postgres-environment: &postgres-environment
   POSTGRES_DB: scraper-db
   POSTGRES_USER: scraper
   POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+  POSTGRES_HOST: db
+  POSTGRES_PORT: 5432
 
 services:
   n8n:
@@ -31,7 +33,8 @@ services:
       - ./scraper/scraper.yaml:/app/scraper.yaml:ro
       - ./scraper/pages:/app/pages:ro
     environment:
-      - PYTHONUNBUFFERED=1
+      <<: *postgres-environment
+      PYTHONUNBUFFERED: 1
     shm_size: '1gb'
     networks:
       - jobsearch
