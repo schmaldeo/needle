@@ -9,7 +9,6 @@ COPY scraper.py .
 COPY api.py .
 COPY app/ ./app/
 
-RUN mkdir -p /app/log
 RUN mkdir -p /app/pages
 
 CMD ["python", "api.py"]

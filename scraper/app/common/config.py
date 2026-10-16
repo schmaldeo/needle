@@ -13,7 +13,6 @@ class DbConnectionConfig:
 
 @dataclass
 class AppConfig:
-    stdout_logging: bool
     log_level: int
 
 @dataclass
