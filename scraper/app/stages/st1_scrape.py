@@ -20,7 +20,7 @@ def create_scraper(script_name: str, base_url: str, playwright_ctx: PlaywrightCo
 
     for _, obj in inspect.getmembers(module, inspect.isclass):
         if issubclass(obj, PageScraper) and obj is not PageScraper:
-            return obj(base_url, playwright_ctst)
+            return obj(base_url, playwright_ctx)
 
     raise ValueError(f"Class {script_name} doesn't inherit from PageScraper")
 
