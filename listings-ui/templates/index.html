@@ -19,49 +19,58 @@
                     <option value="{{ option }}" {% if status == option %}selected{% endif %}>{{ option|capitalize }}</option>
                 {% endfor %}
             </select>
+            <select name="export_id" aria-label="Filter by export">
+                <option value="all" {% if export_id == 'all' %}selected{% endif %}>All exports</option>
+                {% for export in exports %}
+                    <option value="{{ export.export_id }}" {% if export_id == export.export_id %}selected{% endif %}>
+                        #{{ export.export_id }} · {{ export.start_t.strftime('%d %b %Y %H:%M') if export.start_t else 'unknown time' }}{% if export.end_t %}–{{ export.end_t.strftime('%H:%M') }}{% endif %} ({{ export.listing_count }})
+                    </option>
+                {% endfor %}
+            </select>
             <button type="submit">Filter</button>
-            <span class="count">{{ listings|length }} listing{% if listings|length != 1 %}s{% endif %}</span>
+            <span class="count">{{ total }} listing{% if total != 1 %}s{% endif %}</span>
         </form>
 
         {% for listing in listings %}
             <article class="listing">
                 <details>
                     <summary>
-                        <h2>{{ listing[0] }}</h2>
-                        <div class="company">{{ listing[1] }}</div>
-                        <div class="score"><span class="score-label">Score:</span> {{ listing[6] if listing[6] is not none else 'n/a' }}</div>
+                        <h2>{{ listing.title }}</h2>
+                        <div class="company">{{ listing.company }}</div>
+                        <div class="score"><span class="score-label">Score:</span> {{ listing.match_score if listing.match_score is not none else 'n/a' }}</div>
                     </summary>
                     <div class="listing-detail">
                         <dl>
-                            <dt>Title</dt><dd>{{ listing[0] or 'n/a' }}</dd>
-                            <dt>Company</dt><dd>{{ listing[1] or 'n/a' }}</dd>
-                            <dt>Match score</dt><dd>{{ listing[6] if listing[6] is not none else 'n/a' }}</dd>
-                            <dt>URL</dt><dd>{% if listing[2] %}<a href="{{ listing[2] }}" target="_blank" rel="noopener">{{ listing[2] }}</a>{% else %}n/a{% endif %}</dd>
-                            <dt>Created</dt><dd>{{ listing[4].strftime('%d %b %Y %H:%M') if listing[4] else 'n/a' }}</dd>
+                            <dt>Title</dt><dd>{{ listing.title or 'n/a' }}</dd>
+                            <dt>Company</dt><dd>{{ listing.company or 'n/a' }}</dd>
+                            <dt>Match score</dt><dd>{{ listing.match_score if listing.match_score is not none else 'n/a' }}</dd>
+                            <dt>URL</dt><dd>{% if listing.url %}<a href="{{ listing.url }}" target="_blank" rel="noopener">{{ listing.url }}</a>{% else %}n/a{% endif %}</dd>
+                            <dt>Created</dt><dd>{{ listing.created.strftime('%d %b %Y %H:%M') if listing.created else 'n/a' }}</dd>
                             <dt>Application status</dt><dd>
-                                <form method="post" action="{{ url_for('update_status', url=listing[2]) }}">
-                                    <select class="status" name="status" onchange="this.form.submit()" aria-label="Listing status">
+                                <form method="post" action="{{ url_for('update_status', url=listing.url) }}">
+                                    <select class="status" name="status" data-api-url="{{ url_for('update_status_api', url=listing.url) }}" onchange="updateStatus(this)" aria-label="Listing status">
                                         {% for option in statuses %}
-                                            <option value="{{ option }}" {% if listing[5] == option %}selected{% endif %}>{{ option|capitalize }}</option>
+                                            <option value="{{ option }}" {% if listing.application_status == option %}selected{% endif %}>{{ option|capitalize }}</option>
                                         {% endfor %}
                                     </select>
                                 </form>
                             </dd>
                         </dl>
-                        {% if listing[3] %}
+                        {% if listing.description %}
                             <h3>Description</h3>
                             <div class="description-wrap">
-                                <div class="description">{{ listing[3]|safe_description }}</div>
+                                <div class="description">{{ listing.description|safe_description }}</div>
                                 <button class="description-toggle" type="button" onclick="toggleDescription(this)">Show more</button>
                             </div>
                         {% endif %}
                         <dl>
-                            <dt>Verdict</dt><dd>{{ listing[7] or 'n/a' }}</dd>
-                            <dt>Skill overlap</dt><dd class="markdown">{{ listing[8]|safe_markdown or 'n/a' }}</dd>
-                            <dt>Gaps</dt><dd class="markdown">{{ listing[9]|safe_markdown or 'n/a' }}</dd>
-                            <dt>Red flags</dt><dd class="markdown">{{ listing[10]|safe_markdown or 'n/a' }}</dd>
-                            <dt>Green flags</dt><dd class="markdown">{{ listing[11]|safe_markdown or 'n/a' }}</dd>
-                            <dt>One-line reasoning</dt><dd>{{ listing[12] or 'n/a' }}</dd>
+                            <dt>Export</dt><dd>#{{ listing.export_id or 'n/a' }}{% if listing.export_started %} · {{ listing.export_started.strftime('%d %b %Y %H:%M') }}{% if listing.export_finished %}–{{ listing.export_finished.strftime('%H:%M') }}{% endif %}{% endif %}</dd>
+                            <dt>Verdict</dt><dd>{{ listing.verdict or 'n/a' }}</dd>
+                            <dt>Skill overlap</dt><dd class="markdown">{{ listing.skill_overlap|safe_markdown or 'n/a' }}</dd>
+                            <dt>Gaps</dt><dd class="markdown">{{ listing.gaps|safe_markdown or 'n/a' }}</dd>
+                            <dt>Red flags</dt><dd class="markdown">{{ listing.red_flags|safe_markdown or 'n/a' }}</dd>
+                            <dt>Green flags</dt><dd class="markdown">{{ listing.green_flags|safe_markdown or 'n/a' }}</dd>
+                            <dt>One-line reasoning</dt><dd>{{ listing.one_line_reasoning or 'n/a' }}</dd>
                         </dl>
                     </div>
                 </details>
@@ -69,6 +78,18 @@
         {% else %}
             <div class="empty">No listings match this view.</div>
         {% endfor %}
+
+        {% if page_count > 1 %}
+            <nav class="pagination" aria-label="Pagination">
+                {% if page > 1 %}
+                    <a href="{{ url_for('index', q=search, status=status, export_id=export_id, page=page - 1) }}">Previous</a>
+                {% endif %}
+                <span>Page {{ page }} of {{ page_count }}</span>
+                {% if page < page_count %}
+                    <a href="{{ url_for('index', q=search, status=status, export_id=export_id, page=page + 1) }}">Next</a>
+                {% endif %}
+            </nav>
+        {% endif %}
     </main>
     <script>
         function toggleDescription(button) {
@@ -76,6 +97,26 @@
             const expanded = description.classList.toggle('expanded');
             button.textContent = expanded ? 'Show less' : 'Show more';
             button.setAttribute('aria-expanded', expanded);
+        }
+
+        async function updateStatus(select) {
+            const previousStatus = select.dataset.previousStatus || select.value;
+            select.dataset.previousStatus = previousStatus;
+            select.disabled = true;
+            try {
+                const response = await fetch(select.dataset.apiUrl, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                    body: new URLSearchParams({status: select.value})
+                });
+                if (!response.ok) throw new Error('Status update failed');
+                select.dataset.previousStatus = select.value;
+            } catch (error) {
+                select.value = previousStatus;
+                window.alert('Could not update listing status. Please try again.');
+            } finally {
+                select.disabled = false;
+            }
         }
     </script>
 </body>

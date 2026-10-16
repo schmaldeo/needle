@@ -28,9 +28,21 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-E
         I_U_LISTINGS
     ON listings(url);
 
+    CREATE INDEX
+        I_LISTINGS_EXPORT_ID
+    ON listings(export_id);
+
+    CREATE INDEX
+        I_LISTINGS_STATUS
+    ON listings(application_status);
+
     CREATE TABLE exports (
         export_id INTEGER,
         start_t TIMESTAMP,
         end_t TIMESTAMP
     );
+
+    CREATE INDEX
+        I_EXPORTS_START_T
+    ON exports(start_t DESC);
 EOSQL

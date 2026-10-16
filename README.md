@@ -74,4 +74,3 @@ You can configure the same module multiple times with different URLs, in case yo
 **Generally, you want to limit the scope of listings here (don't scrape senior listings if you're a junior)**, as it will:
 1. Make the scraper run longer (you need to read description for each listing)
 1. Cost you more tokens and make the automation run longer (each listing is processed by the LLM)
-1. Make GUI load slower (it's meant to be extremely simple, so it doesn't have lazy-loading implemented, which means selecting more records = more time spent on DB I/O = more waiting)

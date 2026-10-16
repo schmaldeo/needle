@@ -68,6 +68,8 @@ button {
 }
 
 .count { margin-left: auto; color: var(--muted); }
+.pagination { display: flex; justify-content: center; align-items: center; gap: 20px; margin-top: 28px; color: var(--muted); }
+.pagination a { color: var(--accent); font-weight: 700; }
 
 .listing {
     background: var(--panel);
