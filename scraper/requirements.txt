@@ -2,3 +2,4 @@ pyyaml
 playwright
 psycopg[binary]
 Flask
+waitress
