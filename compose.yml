@@ -70,7 +70,7 @@ services:
     volumes:
       - grafana_data:/var/lib/grafana
     environment:
-      <<: *postrges-environment
+      <<: *postgres-environment
     ports:
       - "15001:3000"
     networks:

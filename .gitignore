@@ -10,3 +10,7 @@ n8n_data/
 __pycache__/
 .venv/
 log/
+/.env
+scraper/scraper.yaml
+n8n/prompts/system.md
+n8n/credentials/

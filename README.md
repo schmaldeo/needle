@@ -41,9 +41,11 @@ The core workflow is:
 Other than that, in n8n there are also intermediate steps that slightly transform the data.
 
 ## Usage
-1. Create a data source (scraper), described below
-1. Add candidate profile in the system prompt in `n8n/prompts/system.md`. I suggest leaving the footer as-is.
-1. Add your Claude API key in `n8n/credentials/claude`
+1. Copy `.env.example` to `.env` and set a strong `POSTGRES_PASSWORD`.
+1. Copy `scraper/scraper.example.yaml` to `scraper/scraper.yaml`.
+1. Copy `n8n/prompts/system.example.md` to `n8n/prompts/system.md` and add your candidate profile there.
+1. Configure your Claude API key in n8n. Do not commit credentials or your personal profile.
+1. Create a data source (scraper), described below.
 1. Run `docker compose up -d`
 
 GUI is then accessible on `localhost:15000`, n8n on `localhost:15678`.
@@ -61,12 +63,13 @@ After creating your own module, you then need to configure the app to use it.
 
 It's done in `scraper/scraper.yaml`. This file is **mounted as a volume** and dynamically reloaded with each request, so you **don't need to rebuild the scraper image with each config modification**.
 
-To add a newly created scraper you need to add an object like the one below to the `page` object.
+To add a newly created scraper you need to add an object like the one below to the `pages` object.
 ```yaml
 # you're free to use whatever name as long as it's unique
-mynewmodule:
-   module: listingpage # filename WITHOUT EXTENSION
-   base_url: https://listingpage.it/job-offers/milano/devops # propagates as base_url field in the class
+pages:
+  mynewmodule:
+    module: listingpage # filename WITHOUT EXTENSION
+    base_url: https://listingpage.it/job-offers/milano/devops # propagates as base_url field in the class
 ```
 
 You can configure the same module multiple times with different URLs, in case you want to e.g. scrape DevOps and backend listings.

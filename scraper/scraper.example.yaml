@@ -1,0 +1,10 @@
+app:
+  log_level: 20
+pages: {}
+db:
+  schemas:
+    listings:
+      - title
+      - company
+      - url
+      - description
