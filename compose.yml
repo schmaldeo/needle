@@ -59,8 +59,6 @@ services:
       - pgdata:/var/lib/postgresql
     environment:
       <<: *postgres-environment
-    ports:
-      - "15432:5432"
     networks:
       - jobsearch
     restart: always
