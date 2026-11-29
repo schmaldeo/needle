@@ -1,4 +1,4 @@
-# jobsearch
+# needle
 
 ## About
 This is my personal project that I use to slightly automate a job search by not having to look through hundreds of offers manually.
