@@ -2,3 +2,4 @@ Flask
 psycopg[binary]
 bleach
 Markdown
+waitress

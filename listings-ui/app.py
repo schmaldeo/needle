@@ -6,6 +6,7 @@ import psycopg
 from flask import Flask, jsonify, redirect, render_template, request, url_for
 from markupsafe import Markup
 from psycopg.rows import dict_row
+from waitress import server
 
 
 app = Flask(__name__)
@@ -183,4 +184,4 @@ def update_status_api(url):
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.getenv("PORT", "5000")))
+    serve(app, host="0.0.0.0", port=int(os.getenv("PORT", "5000")))
