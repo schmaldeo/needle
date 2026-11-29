@@ -64,10 +64,23 @@ services:
     networks:
       - jobsearch
     restart: always
+  
+  grafana:
+    image: grafana/grafana:13.0.14
+    volumes:
+      - grafana_data:/var/lib/grafana
+    environment:
+      <<: *postrges-environment
+    ports:
+      - "15001:3000"
+    networks:
+      - jobsearch
+    restart: always
 
 volumes:
   pgdata:
   n8n_data:
+  grafana_data:
 
 networks:
   jobsearch:
