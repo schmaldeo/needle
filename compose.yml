@@ -18,7 +18,6 @@ services:
     volumes:
       - n8n_data:/home/node/.n8n
       - ./n8n/workflows:/import/workflows:ro
-      # - ./n8n/credentials:/import/credentials:ro
       - ./n8n/prompts:/import/prompts:ro
       - ./n8n/docker-entrypoint-custom.sh:/import/docker-entrypoint-custom.sh:ro
     ports:
