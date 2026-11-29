@@ -30,7 +30,7 @@ services:
   scraper:
     build: ./scraper
     volumes:
-      - ./scraper/scraper.yaml:/app/scraper.yaml:ro
+      - ./scraper/config:/app/config:ro
       - ./scraper/pages:/app/pages:ro
     environment:
       <<: *postgres-environment

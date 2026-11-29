@@ -34,7 +34,7 @@ class Config:
 
 
 def load_config() -> Config:
-    with open('scraper.yaml', 'r') as file:
+    with open('config/scraper.yaml', 'r') as file:
         data = yaml.safe_load(file)
 
     connection_config = DbConnectionConfig(
