@@ -1,4 +1,4 @@
-name: jobsearch
+name: needle
 
 x-postgres-environment: &postgres-environment
   POSTGRES_DB: scraper-db
@@ -23,7 +23,7 @@ services:
     ports:
       - "15678:5678"
     networks:
-      - jobsearch
+      - needle
     restart: always
 
   scraper:
@@ -36,7 +36,7 @@ services:
       PYTHONUNBUFFERED: 1
     shm_size: '1gb'
     networks:
-      - jobsearch
+      - needle
     restart: always
 
   ui:
@@ -48,7 +48,7 @@ services:
     ports:
       - "15000:5000"
     networks:
-      - jobsearch
+      - needle
     restart: always
 
   db:
@@ -59,7 +59,7 @@ services:
     environment:
       <<: *postgres-environment
     networks:
-      - jobsearch
+      - needle
     restart: always
   
   grafana:
@@ -71,7 +71,7 @@ services:
     ports:
       - "15001:3000"
     networks:
-      - jobsearch
+      - needle
     restart: always
 
 volumes:
@@ -80,5 +80,5 @@ volumes:
   grafana_data:
 
 networks:
-  jobsearch:
-    name: jobsearch
+  needle:
+    name: needle
